@@ -313,6 +313,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
   .experience-role { font-size: 1.15rem; }
 }
 @media (max-width: 480px) { .skills-grid { grid-template-columns: 1fr; } .glitch-text { font-size: 1.8rem; } }
+@media (max-width: 1024px) { .nav-links, .nav-resume-btn { display: none; } .hamburger { display: flex; } .mobile-menu { display: flex; } }
 </style>
 </head>
 <body>
@@ -324,7 +325,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
   <a href="#experience" class="mobile-link">Experience</a>
   <a href="#skills" class="mobile-link">Skills</a>
   <a href="#about" class="mobile-link">About</a>
-  <a href="Resume.pdf" target="_blank" rel="noopener noreferrer" class="mobile-link">Resume ↗</a>
+  <a href="files/Resume.pdf" target="_blank" rel="noopener noreferrer" class="mobile-link">Resume ↗</a>
   <a href="#connect" class="mobile-connect-btn mobile-link">Connect</a>
 </div>
 <nav>
@@ -348,7 +349,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
     <li><a href="#experience">Experience</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#about">About</a></li>
-    <li><a href="Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
+    <li><a href="files/Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
   </ul>
   <a href="#connect" class="nav-resume-btn">Connect</a>
   <div class="hamburger" id="hamburger">
@@ -381,9 +382,26 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
     <h2 class="section-title">Featured Projects</h2>
     <div class="projects-grid">
 
+      <!-- Dean's Blue Hole -->
+      <div class="project-card">
+        <div class="project-image"><img src="images/dbh-card.jpg" alt="The Globule research submarine inside Dean's Blue Hole"></div>
+        <div class="project-content">
+          <div class="project-type">VR Science Experience</div>
+          <h3>Dean's Blue Hole</h3>
+          <p class="project-description">A guided VR dive into one of the deepest marine sinkholes on Earth. Players pilot a research sub with marine scientist Dr. Claire Paris, deploying a hydrophone, launching a cave rover, and listening to the ocean on the way to the floor.</p>
+          <div class="project-tags">
+            <span class="project-tag">Unity</span><span class="project-tag">C#</span><span class="project-tag">Meta Quest</span><span class="project-tag">The VESL</span>
+          </div>
+          <div class="project-links">
+            <a href="dbh-case-study.html" class="project-link">Case Study ↗</a>
+            <a href="https://youtu.be/YdxVOElGZao" target="_blank" rel="noopener noreferrer" class="project-link secondary">Watch ↗</a>
+          </div>
+        </div>
+      </div>
+
       <!-- Cyber Siege -->
       <div class="project-card">
-        <div class="project-image"><img src="ship.jpg" alt="Cyber Siege VR space shooter"></div>
+        <div class="project-image"><img src="images/ship.jpg" alt="Cyber Siege VR space shooter"></div>
         <div class="project-content">
           <div class="project-type">VR Space Shooter</div>
           <h3>Cyber Siege</h3>
@@ -400,7 +418,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
 
       <!-- Crash Loop -->
       <div class="project-card">
-        <div class="project-image"><img src="rose.jpg" alt="Crash Loop XR experience"></div>
+        <div class="project-image"><img src="images/rose.jpg" alt="Crash Loop XR experience"></div>
         <div class="project-content">
           <div class="project-type">XR Escape Room</div>
           <h3>Crash Loop</h3>
@@ -417,7 +435,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
 
       <!-- Black Friday -->
       <div class="project-card">
-        <div class="project-image"><img src="black.jpg" alt="Black Friday game screenshot"></div>
+        <div class="project-image"><img src="images/black.jpg" alt="Black Friday game screenshot"></div>
         <div class="project-content">
           <div class="project-type">2D Top-Down Game</div>
           <h3>Black Friday</h3>
@@ -434,7 +452,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
 
       <!-- Eyes on the Road -->
       <div class="project-card">
-        <div class="project-image"><img src="Start.png" alt="Eyes on the Road traffic simulation game"></div>
+        <div class="project-image"><img src="images/Start.png" alt="Eyes on the Road traffic simulation game"></div>
         <div class="project-content">
           <div class="project-type">Traffic Simulation Game</div>
           <h3>Eyes on the Road</h3>
@@ -451,7 +469,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
 
       <!-- GreenU Redesign -->
       <div class="project-card">
-        <div class="project-image"><img src="centennial.jpg" alt="GreenU Redesign"></div>
+        <div class="project-image"><img src="images/centennial.jpg" alt="GreenU Redesign"></div>
         <div class="project-content">
           <div class="project-type">UX/UI Redesign</div>
           <h3>GreenU Redesign</h3>
@@ -462,24 +480,6 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
           <div class="project-links">
             <a href="greenu-case-study.html" class="project-link">Case Study ↗</a>
             <a href="https://www.figma.com/proto/ekQni2CX5H8ctQQHE9jVaB/CIM332-Green?node-id=32-490&starting-point-node-id=32%3A490" target="_blank" rel="noopener noreferrer" class="project-link secondary">Website ↗</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Coming Soon -->
-      <div class="project-card coming-soon">
-        <div class="coming-soon-image">
-          <div class="coming-soon-icon">🔒</div>
-        </div>
-        <div class="project-content">
-          <div class="coming-soon-type">Next Project</div>
-          <h3 class="coming-soon-title">Coming Soon</h3>
-          <p class="coming-soon-desc">Something new is in the works. Stay tuned for the next project — currently in development.</p>
-          <div class="project-tags">
-            <span class="project-tag" style="opacity:0.35;">TBD</span>
-          </div>
-          <div class="project-links">
-            <span class="project-link" style="opacity:0.3;cursor:default;pointer-events:none;">In Development</span>
           </div>
         </div>
       </div>
@@ -504,7 +504,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
       <div class="experience-card">
         <div class="experience-status"><span class="dot"></span>Active Role</div>
         <div class="experience-top">
-          <img class="experience-logo" src="vesl-round-logo.jpg" alt="The VESL logo">
+          <img class="experience-logo" src="images/vesl-round-logo.jpg" alt="The VESL logo">
           <div class="experience-top-text">
             <div class="experience-header">
               <span class="experience-role">Software Developer</span>
@@ -573,7 +573,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
     <h2 class="section-title">About Me</h2>
     <div class="about-content">
       <div class="avatar-container">
-        <div class="avatar"><img src="ME.JPG" alt="Josh Rocha"></div>
+        <div class="avatar"><img src="images/ME.JPG" alt="Josh Rocha"></div>
       </div>
       <div class="about-box">
         <p>I'm a <strong>game and immersive media developer</strong> at the University of Miami exploring strong interests in <strong>interactive storytelling</strong>, <strong>virtual reality</strong>, and experimental digital experiences.</p>

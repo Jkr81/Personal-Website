@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dean's Blue Hole — Case Study · Josh Rocha</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'><path d='M8 6C5 6 2 9 2 14C2 20 5 26 9 26C11 26 13 24 15 22H25C27 24 29 26 31 26C35 26 38 20 38 14C38 9 35 6 32 6H8Z' fill='%236366f1'/><rect x='10' y='11' width='3' height='8' rx='1' fill='white'/><rect x='8' y='13' width='7' height='3' rx='1' fill='white'/><circle cx='28' cy='12' r='2.2' fill='%23ec4899'/><circle cx='32.5' cy='15' r='2.2' fill='white'/><circle cx='28' cy='18' r='2.2' fill='%2314b8a6'/><circle cx='23.5' cy='15' r='2.2' fill='%23f59e0b'/></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050b18; --surface: #0b1424; --card: rgba(10,25,45,0.78);
+      --indigo: #0284c7; --indigo-light: #38bdf8; --pink: #22d3ee;
+      --teal: #14b8a6; --teal-light: #5eead4;
+      --text: #f1f5f9; --muted: #94a3b8; --dim: #64748b; --grid: rgba(56,189,248,0.05);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); transition: background-color 0.4s linear; color: var(--text); overflow-x: hidden; }
+    .grid-bg { position: fixed; inset: 0; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 50px 50px; pointer-events: none; z-index: 0; }
+    .scanlines { position: fixed; inset: 0; background: repeating-linear-gradient(to bottom, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px); pointer-events: none; z-index: 0; opacity: 0.4; }
+
+    nav {
+      position: fixed; top: 0; width: 100%;
+      padding: 1.5rem 3rem;
+      background: rgba(6,8,16,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(56,189,248,0.15);
+      z-index: 1000;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .logo {
+      font-family: 'Orbitron', monospace; font-size: 1.4rem; font-weight: 900;
+      color: var(--indigo-light); text-shadow: 0 0 20px rgba(56,189,248,0.5);
+      letter-spacing: 2px; display: flex; align-items: center; gap: 0.8rem;
+      text-decoration: none; transition: all 0.3s ease;
+    }
+    .logo:hover { color: var(--teal); text-shadow: 0 0 30px rgba(20,184,166,0.6); }
+    .logo-icon { width: 32px; height: 32px; flex-shrink: 0; filter: drop-shadow(0 0 8px rgba(56,189,248,0.6)); transition: filter 0.3s ease; animation: logoFloat 3s ease-in-out infinite; }
+    .logo:hover .logo-icon { filter: drop-shadow(0 0 12px rgba(20,184,166,0.7)); }
+    @keyframes logoFloat { 0%,100%{transform:translateY(0) rotate(0deg);} 50%{transform:translateY(-5px) rotate(5deg);} }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; font-family: 'Orbitron', monospace; font-weight: 600; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; position: relative; transition: all 0.3s ease; }
+    .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px; background: var(--indigo-light); transition: width 0.3s ease; }
+    .nav-links a:hover { color: var(--indigo-light); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-resume-btn {
+      padding: 0.7rem 1.8rem; background: linear-gradient(135deg, var(--indigo), var(--pink));
+      border: none; color: white; font-family: 'Orbitron', monospace; font-weight: 700; font-size: 0.9rem;
+      text-transform: uppercase; letter-spacing: 1.5px; text-decoration: none; border-radius: 50px;
+      transition: all 0.3s ease; box-shadow: 0 5px 20px rgba(56,189,248,0.3);
+    }
+    .nav-resume-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(56,189,248,0.5); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; z-index: 1100; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--indigo-light); border-radius: 2px; transition: all 0.3s ease; }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .mobile-menu { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(6,8,16,0.98); backdrop-filter: blur(20px); z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .mobile-menu.open { opacity: 1; pointer-events: all; }
+    .mobile-menu a { color: #cbd5e1; text-decoration: none; font-family: 'Orbitron', monospace; font-weight: 700; font-size: 1.4rem; text-transform: uppercase; letter-spacing: 2px; transition: color 0.3s; }
+    .mobile-menu a:hover { color: var(--indigo-light); }
+    .mobile-menu .mob-connect { padding: 0.9rem 2.5rem; background: linear-gradient(135deg, var(--indigo), var(--pink)); border-radius: 50px; color: white; font-size: 1rem; }
+
+    .hero { position: relative; z-index: 2; padding: 9rem 3rem 4rem; max-width: 1100px; margin: 0 auto; }
+    .hero-tag { display: inline-flex; align-items: center; gap: 0.5rem; font-family: 'Orbitron', monospace; font-size: 0.72rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); background: rgba(20,184,166,0.08); border: 1px solid rgba(20,184,166,0.25); padding: 0.4rem 1rem; border-radius: 100px; margin-bottom: 1.8rem; }
+    .hero-tag::before { content: '▸'; }
+    .hero h1 { font-family: 'Orbitron', monospace; font-size: clamp(3rem,7vw,5.5rem); font-weight: 900; line-height: 1; margin-bottom: 1.5rem; background: linear-gradient(135deg, #fff 0%, var(--indigo-light) 50%, var(--pink) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-sub { font-size: 1.2rem; font-weight: 300; color: var(--muted); max-width: 620px; line-height: 1.7; margin-bottom: 2.5rem; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .meta-pill { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.7rem 1.3rem; background: var(--card); border: 1px solid rgba(56,189,248,0.15); border-radius: 12px; backdrop-filter: blur(10px); }
+    .meta-pill .label { font-size: 0.65rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--dim); }
+    .meta-pill .value { font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700; color: var(--indigo-light); }
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(56,189,248,0.3), transparent); margin: 0 3rem; position: relative; z-index: 2; }
+
+    .content { max-width: 1100px; margin: 0 auto; padding: 4rem 3rem 7rem; position: relative; z-index: 2; }
+    .intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-bottom: 4.5rem; align-items: center; }
+    .intro-grid .img-block { align-self: center; margin-top: 2.5rem; }
+    .full-section { margin-bottom: 4.5rem; }
+    .section-label { font-family: 'Orbitron', monospace; font-size: 0.7rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--teal); margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(20,184,166,0.3), transparent); max-width: 60px; }
+    h2.block-title { font-family: 'Orbitron', monospace; font-size: 1.8rem; font-weight: 900; color: var(--text); margin-bottom: 1.2rem; line-height: 1.2; }
+    .prose { font-size: 1.05rem; line-height: 1.8; color: var(--muted); font-weight: 400; }
+    .prose strong { color: var(--text); font-weight: 600; }
+    .prose + .prose { margin-top: 1.2rem; }
+
+    .img-block { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid rgba(56,189,248,0.15); background: var(--card); }
+    .img-block img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-placeholder { width: 100%; aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; font-size: 5rem; background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(34,211,238,0.08)); }
+
+    .process-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .step-card { background: var(--card); border: 1px solid rgba(56,189,248,0.15); border-radius: 16px; padding: 1.8rem; position: relative; overflow: hidden; transition: all 0.3s ease; }
+    .step-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--indigo), var(--pink)); opacity: 0; transition: opacity 0.3s; }
+    .step-card:hover { border-color: rgba(56,189,248,0.35); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(56,189,248,0.15); }
+    .step-card:hover::before { opacity: 1; }
+    .step-num { font-family: 'Orbitron', monospace; font-size: 2rem; font-weight: 900; margin-bottom: 0.8rem; line-height: 1; background: linear-gradient(135deg, var(--indigo-light), var(--teal-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 8px rgba(56,189,248,0.4)); }
+    .step-card h4 { font-family: 'Orbitron', monospace; font-size: 0.85rem; font-weight: 700; color: var(--indigo-light); margin-bottom: 0.6rem; letter-spacing: 0.5px; text-transform: uppercase; }
+    .step-card p { font-size: 0.9rem; line-height: 1.6; color: var(--muted); }
+
+    .mechanics-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.2rem; margin-top: 2rem; }
+    .mechanic-item { background: var(--card); border: 1px solid rgba(56,189,248,0.12); border-radius: 12px; padding: 1.6rem; display: flex; align-items: center; gap: 1.2rem; transition: all 0.3s ease; }
+    .mechanic-item:hover { border-color: rgba(20,184,166,0.3); background: rgba(20,184,166,0.04); }
+    .mechanic-icon { font-size: 2rem; flex-shrink: 0; }
+    .mechanic-item h5 { font-family: 'Orbitron', monospace; font-size: 0.78rem; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem; }
+    .mechanic-item p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+
+    .video-embed-wrap { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 16px; overflow: hidden; border: 1px solid rgba(56,189,248,0.2); margin-top: 2rem; background: #000; }
+    .video-embed-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: block; }
+
+    .screenshots-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 2rem; }
+    .screenshot-slot { position: relative; aspect-ratio: 16/10; border-radius: 12px; overflow: hidden; border: 1px solid rgba(56,189,248,0.15); cursor: pointer; transition: all 0.3s ease; }
+    .screenshot-slot:hover { border-color: rgba(56,189,248,0.5); transform: scale(1.02); box-shadow: 0 8px 25px rgba(56,189,248,0.2); }
+    .screenshot-slot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+    .screenshot-slot:hover img { transform: scale(1.06); }
+    .screenshot-num { position: absolute; bottom: 7px; right: 9px; font-family: 'Orbitron', monospace; font-size: 0.6rem; font-weight: 700; letter-spacing: 1px; color: var(--indigo-light); background: rgba(6,8,16,0.8); padding: 2px 7px; border-radius: 4px; }
+
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(6,8,16,0.96); z-index: 2000; align-items: center; justify-content: center; flex-direction: column; gap: 1.5rem; backdrop-filter: blur(12px); }
+    .lightbox.active { display: flex; }
+    .lightbox-img-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+    .lightbox img { max-width: 80vw; max-height: 72vh; object-fit: contain; border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; display: block; }
+    .lightbox-close { position: fixed; top: 1.8rem; right: 2rem; font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; color: var(--pink); background: rgba(6,8,16,0.8); border: 1px solid rgba(34,211,238,0.4); padding: 0.5rem 1.2rem; cursor: pointer; border-radius: 8px; transition: all 0.3s ease; z-index: 10; }
+    .lightbox-close:hover { background: rgba(34,211,238,0.2); }
+    .lightbox-nav { display: flex; align-items: center; gap: 1.5rem; }
+    .lightbox-counter { font-family: 'Orbitron', monospace; font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; color: var(--indigo-light); opacity: 0.7; min-width: 60px; text-align: center; }
+    .lightbox-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(56,189,248,0.4); background: rgba(56,189,248,0.1); color: var(--indigo-light); font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; font-family: monospace; line-height: 1; }
+    .lightbox-btn:hover { background: rgba(56,189,248,0.25); border-color: var(--indigo-light); transform: scale(1.1); }
+    .lightbox-btn:disabled { opacity: 0.2; cursor: default; transform: none; }
+
+    .challenges-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 2rem; }
+    .challenge-pair { display: contents; }
+    .challenge-card { background: var(--card); border: 1px solid rgba(56,189,248,0.15); padding: 1.5rem; position: relative; }
+    .challenge-card.problem { border-right: none; }
+    .challenge-card.solution { border-left: 1px solid rgba(56,189,248,0.15); }
+    .challenge-pair:first-child .challenge-card.problem { border-top-left-radius: 16px; }
+    .challenge-pair:first-child .challenge-card.solution { border-top-right-radius: 16px; }
+    .challenge-pair:last-child .challenge-card.problem { border-bottom-left-radius: 16px; }
+    .challenge-pair:last-child .challenge-card.solution { border-bottom-right-radius: 16px; }
+    .challenge-pair + .challenge-pair .challenge-card { border-top: 1px solid rgba(56,189,248,0.08); }
+    .challenge-card.problem::after { content: '→'; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; color: var(--indigo-light); z-index: 10; background: var(--bg); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid rgba(56,189,248,0.3); font-family: monospace; }
+    .challenge-card .ch-label { font-family: 'Orbitron', monospace; font-size: 0.65rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 0.3rem 0.7rem; border-radius: 6px; margin-bottom: 0.8rem; display: inline-block; }
+    .challenge-card.problem .ch-label { background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.2); }
+    .challenge-card.solution .ch-label { background: rgba(20,184,166,0.12); color: var(--teal); border: 1px solid rgba(20,184,166,0.2); }
+    .challenge-card h4 { font-family: 'Orbitron', monospace; font-size: 0.9rem; font-weight: 700; color: var(--text); margin-bottom: 0.6rem; }
+    .challenge-card p { font-size: 0.9rem; line-height: 1.6; color: var(--muted); }
+
+    .outcomes-bar { background: var(--card); border: 1px solid rgba(56,189,248,0.15); border-radius: 20px; padding: 2.5rem; margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 2rem; }
+    .outcome-stat { text-align: center; }
+    .outcome-stat .num { font-family: 'Orbitron', monospace; font-size: 2.8rem; font-weight: 900; background: linear-gradient(135deg, var(--indigo-light), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; margin-bottom: 0.5rem; }
+    .outcome-stat .desc { font-size: 0.85rem; color: var(--muted); line-height: 1.4; }
+
+    .next-list { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1.5rem; }
+    .next-item { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 1.3rem; background: var(--card); border: 1px solid rgba(56,189,248,0.1); border-radius: 10px; transition: all 0.3s ease; }
+    .next-item:hover { border-color: rgba(56,189,248,0.3); transform: translateX(6px); }
+    .next-item .bullet { color: var(--indigo-light); font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-top: 0.1rem; }
+    .next-item p { font-size: 0.95rem; color: var(--muted); line-height: 1.5; }
+
+    .repo-block { background: var(--card); border: 1px solid rgba(56,189,248,0.2); border-radius: 20px; padding: 2rem 2.5rem; margin-top: 2rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; position: relative; overflow: hidden; transition: all 0.3s ease; }
+    .repo-block::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--indigo), var(--pink), var(--teal)); }
+    .repo-block:hover { border-color: rgba(56,189,248,0.4); box-shadow: 0 10px 30px rgba(56,189,248,0.15); }
+    .repo-info { display: flex; align-items: center; gap: 1.5rem; }
+    .repo-icon { font-size: 2.5rem; flex-shrink: 0; }
+    .repo-info h4 { font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+    .repo-info p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; max-width: 500px; }
+    .repo-btn { padding: 0.8rem 1.8rem; background: transparent; border: 2px solid var(--indigo-light); color: var(--indigo-light); text-decoration: none; border-radius: 10px; font-family: 'Orbitron', monospace; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s ease; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+    .repo-btn:hover { background: var(--indigo); border-color: var(--indigo); color: white; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(56,189,248,0.3); }
+    .repo-btn.teal { border-color: var(--teal); color: var(--teal); }
+    .repo-btn.teal:hover { background: var(--teal); border-color: var(--teal); color: var(--bg); }
+    .repo-btns { display: flex; gap: 1rem; flex-wrap: wrap; flex-shrink: 0; }
+
+    .cta-block { margin-top: 4.5rem; text-align: center; padding: 4rem 3rem; background: var(--card); border: 1px solid rgba(56,189,248,0.2); border-radius: 24px; position: relative; overflow: hidden; }
+    .cta-block::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle at center, rgba(56,189,248,0.05) 0%, transparent 60%); }
+    .cta-block h3 { font-family: 'Orbitron', monospace; font-size: 1.8rem; font-weight: 900; color: var(--text); margin-bottom: 1rem; position: relative; z-index: 1; }
+    .cta-block p { font-size: 1rem; color: var(--muted); margin-bottom: 2rem; position: relative; z-index: 1; }
+    .cta-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; position: relative; z-index: 1; }
+    .btn-primary { padding: 0.9rem 2.2rem; background: linear-gradient(135deg, var(--indigo), var(--pink)); color: white; text-decoration: none; font-family: 'Orbitron', monospace; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; border-radius: 100px; transition: all 0.3s ease; box-shadow: 0 8px 25px rgba(56,189,248,0.3); }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(56,189,248,0.5); }
+    .btn-outline { padding: 0.9rem 2.2rem; background: transparent; color: var(--teal); text-decoration: none; font-family: 'Orbitron', monospace; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; border-radius: 100px; border: 2px solid var(--teal); transition: all 0.3s ease; }
+    .btn-outline:hover { background: var(--teal); color: var(--bg); transform: translateY(-3px); box-shadow: 0 15px 35px rgba(20,184,166,0.3); }
+
+    .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.7s cubic-bezier(0.16,1,0.3,1); }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+
+    /* bubbles */
+    .bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .bubble { position: absolute; bottom: -20px; border-radius: 50%; border: 1px solid rgba(125,211,252,0.35); background: radial-gradient(circle at 30% 30%, rgba(186,230,253,0.35), rgba(56,189,248,0.04)); animation: rise linear infinite; }
+    @keyframes rise { 0% { transform: translateY(0) translateX(0); opacity: 0; } 10% { opacity: 0.8; } 100% { transform: translateY(-110vh) translateX(30px); opacity: 0; } }
+
+    /* depth gauge */
+    .depth-gauge { position: fixed; right: 1.6rem; top: 50%; transform: translateY(-50%); z-index: 50; display: flex; align-items: center; gap: 0.8rem; pointer-events: none; }
+    .gauge-track { width: 4px; height: 46vh; border-radius: 4px; background: linear-gradient(180deg, #7dd3fc 0%, #0369a1 45%, #020617 100%); position: relative; box-shadow: 0 0 12px rgba(56,189,248,0.3); }
+    .gauge-dot { position: absolute; left: 50%; width: 14px; height: 14px; margin-left: -7px; margin-top: -7px; border-radius: 50%; background: var(--teal-light); box-shadow: 0 0 14px var(--teal); top: 0; }
+    .gauge-readout { font-family: 'Orbitron', monospace; text-align: right; min-width: 82px; background: rgba(4,10,22,0.85); border: 1px solid rgba(56,189,248,0.25); border-radius: 10px; padding: 0.5rem 0.7rem; backdrop-filter: blur(8px); }
+    .gauge-readout .lbl { font-size: 0.55rem; letter-spacing: 2px; color: var(--dim); display: block; }
+    .gauge-readout .val { font-size: 1.05rem; font-weight: 900; color: var(--teal-light); }
+    .gauge-readout .zone { font-size: 0.5rem; letter-spacing: 1.5px; color: var(--indigo-light); display: block; margin-top: 2px; text-transform: uppercase; }
+
+    /* dive timeline */
+    .dive { position: relative; margin-top: 2.5rem; padding-left: 2.6rem; }
+    .dive::before { content: ''; position: absolute; left: 0.75rem; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, #7dd3fc, #0284c7 40%, #0c1a33 85%, #020617); }
+    .dive-stop { position: relative; margin-bottom: 1.4rem; background: var(--card); border: 1px solid rgba(56,189,248,0.14); border-radius: 16px; padding: 1.5rem 1.7rem; transition: all 0.3s ease; }
+    .dive-stop:hover { border-color: rgba(56,189,248,0.4); transform: translateX(6px); box-shadow: 0 10px 30px rgba(2,132,199,0.15); }
+    .dive-stop::before { content: ''; position: absolute; left: -2.25rem; top: 1.75rem; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--teal-light); box-shadow: 0 0 10px rgba(45,212,191,0.6); }
+    .dive-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem 1rem; margin-bottom: 0.5rem; }
+    .dive-depth { font-family: 'Orbitron', monospace; font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; color: var(--bg); background: var(--teal-light); padding: 0.2rem 0.6rem; border-radius: 6px; }
+    .dive-stop h4 { font-family: 'Orbitron', monospace; font-size: 0.95rem; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.5px; }
+    .dive-stop p { font-size: 0.92rem; color: var(--muted); line-height: 1.6; }
+    .dive-stop .interact { margin-top: 0.7rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .chip { font-size: 0.72rem; font-weight: 600; padding: 0.25rem 0.65rem; border-radius: 100px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.22); color: var(--indigo-light); }
+
+    /* console mock */
+    .console { margin-top: 2rem; background: linear-gradient(180deg, rgba(8,20,40,0.95), rgba(4,10,22,0.95)); border: 1px solid rgba(56,189,248,0.25); border-radius: 22px; padding: 1.6rem; box-shadow: inset 0 0 40px rgba(14,165,233,0.06), 0 20px 50px rgba(0,0,0,0.35); }
+    .console-top { display: grid; grid-template-columns: repeat(4,1fr); gap: 0.9rem; }
+    .sensor { background: rgba(14,165,233,0.05); border: 1px solid rgba(56,189,248,0.2); border-radius: 12px; padding: 0.9rem 1rem; }
+    .sensor .s-lbl { font-family: 'Orbitron', monospace; font-size: 0.58rem; letter-spacing: 1.5px; color: var(--dim); text-transform: uppercase; }
+    .sensor .s-val { font-family: 'Orbitron', monospace; font-size: 1.15rem; font-weight: 900; color: var(--teal-light); margin-top: 0.3rem; }
+    .sensor .s-bar { height: 4px; border-radius: 4px; background: rgba(56,189,248,0.12); margin-top: 0.6rem; overflow: hidden; }
+    .sensor .s-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--indigo), var(--teal-light)); transition: width 0.4s ease; }
+    .spectro { margin-top: 0.9rem; border: 1px solid rgba(56,189,248,0.2); border-radius: 12px; overflow: hidden; position: relative; background: #020814; }
+    .spectro canvas { width: 100%; height: 170px; display: block; }
+    .spectro .s-tag { position: absolute; left: 0.9rem; top: 0.6rem; font-family: 'Orbitron', monospace; font-size: 0.58rem; letter-spacing: 1.5px; color: var(--teal-light); text-transform: uppercase; }
+    .console-bottom { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 0.9rem; margin-top: 0.9rem; }
+    .hud { border: 1px solid rgba(45,212,191,0.3); border-radius: 12px; padding: 0.9rem 1rem; font-family: 'Orbitron', monospace; font-size: 0.62rem; letter-spacing: 1px; color: var(--teal-light); text-transform: uppercase; display: flex; align-items: center; gap: 0.6rem; }
+    .hud .blip { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-light); animation: blink 1.4s infinite; flex-shrink: 0; }
+    @keyframes blink { 50% { opacity: 0.2; } }
+    .c-btn { border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; padding: 0.9rem 0.6rem; text-align: center; font-family: 'Orbitron', monospace; font-size: 0.66rem; font-weight: 700; letter-spacing: 1.5px; color: var(--indigo-light); background: rgba(14,165,233,0.06); cursor: pointer; transition: all 0.25s ease; user-select: none; }
+    .c-btn:hover { background: rgba(14,165,233,0.18); box-shadow: 0 0 18px rgba(56,189,248,0.35); color: #fff; }
+    .c-btn.on { background: rgba(45,212,191,0.18); border-color: var(--teal-light); color: #fff; }
+    .console-note { font-size: 0.82rem; color: var(--dim); margin-top: 0.9rem; text-align: center; }
+    .flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 3000; transition: opacity 0.5s ease; }
+
+    /* science figures */
+    .fig-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.2rem; margin-top: 2rem; }
+    .fig { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid rgba(56,189,248,0.2); cursor: pointer; transition: transform 0.3s ease; }
+    .fig:hover { transform: scale(1.02); }
+    .fig img { width: 100%; display: block; }
+    .fig-cap { font-size: 0.82rem; color: var(--dim); margin-top: 0.6rem; line-height: 1.5; }
+
+    /* clips (shown only when the files exist) */
+    .clips-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 2rem; }
+    .clip-card { background: var(--card); border: 1px solid rgba(56,189,248,0.15); border-radius: 18px; overflow: hidden; transition: all 0.3s ease; }
+    .clip-card:hover { border-color: rgba(56,189,248,0.4); transform: translateY(-4px); }
+    .clip-card video { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #000; }
+    .clip-info { padding: 1rem 1.3rem 1.3rem; }
+    .clip-info h4 { font-family: 'Orbitron', monospace; font-size: 0.85rem; color: var(--text); text-transform: uppercase; margin-bottom: 0.3rem; }
+    .clip-info p { font-size: 0.87rem; color: var(--muted); line-height: 1.5; }
+
+    .clip-media { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .clip-hint { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; pointer-events: none; transition: opacity 0.3s ease; background: rgba(4,10,22,0.25); }
+    .clip-hint .hint-icon { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(94,234,212,0.8); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1rem; background: rgba(4,10,22,0.55); padding-left: 3px; }
+    .clip-hint .hint-text { font-family: 'Orbitron', monospace; font-size: 0.6rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #fff; text-shadow: 0 0 8px #000; }
+    .clip-card.playing .clip-hint { opacity: 0; }
+    .month-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 1rem; margin-top: 2rem; }
+    .month { background: var(--card); border: 1px solid rgba(56,189,248,0.13); border-radius: 14px; padding: 1.2rem; }
+    .month .m { font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 900; color: var(--teal-light); letter-spacing: 2px; margin-bottom: 0.5rem; }
+    .month p { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links, .nav-resume-btn { display: none; }
+      .hamburger { display: flex; }
+      .mobile-menu { display: flex; }
+      .hero { padding: 7rem 1.5rem 3rem; }
+      .content { padding: 3rem 1.5rem 5rem; }
+      .hero h1 { font-size: 2.8rem; }
+      .intro-grid { grid-template-columns: 1fr; }
+      .intro-grid .img-block { margin-top: 0; }
+      .mechanics-grid { grid-template-columns: 1fr; }
+      .challenges-grid { grid-template-columns: 1fr; }
+      .challenge-pair { display: block; margin-bottom: 0.5rem; }
+      .challenge-card.problem { border-right: 1px solid rgba(56,189,248,0.15); border-bottom: none; border-radius: 16px 16px 0 0 !important; }
+      .challenge-card.solution { border-radius: 0 0 16px 16px !important; }
+      .challenge-card.problem::after { display: none; }
+      .outcomes-bar { grid-template-columns: 1fr 1fr; }
+      .divider { margin: 0 1.5rem; }
+      .screenshots-grid { grid-template-columns: 1fr 1fr; }
+      .repo-block { flex-direction: column; align-items: flex-start; }
+      .repo-btns { width: 100%; }
+      .repo-btn { flex: 1; justify-content: center; }
+    }
+    @media (max-width: 480px) {
+      .mechanics-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.2rem; }
+      .screenshots-grid { grid-template-columns: 1fr; }
+      .process-steps { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) { .depth-gauge, .gauge-note { display: none; } .console-top { grid-template-columns: 1fr 1fr; } .console-bottom { grid-template-columns: 1fr 1fr 1fr; } .console-bottom .hud { grid-column: 1 / -1; } .fig-grid { grid-template-columns: 1fr; } .clips-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .clips-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 1024px) { .nav-links, .nav-resume-btn { display: none; } .hamburger { display: flex; } .mobile-menu { display: flex; } }
+</style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="scanlines"></div>
+  <div class="bubbles"></div>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html#projects" class="mobile-link">Projects</a>
+    <a href="index.html#experience" class="mobile-link">Experience</a>
+    <a href="index.html#skills" class="mobile-link">Skills</a>
+    <a href="index.html#about" class="mobile-link">About</a>
+    <a href="files/Resume.pdf" target="_blank" rel="noopener noreferrer" class="mobile-link">Resume ↗</a>
+    <a href="index.html#connect" class="mob-connect mobile-link">Connect</a>
+  </div>
+
+  <nav>
+    <a href="index.html" class="logo">
+      <svg class="logo-icon" viewBox="0 0 40 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 6C5 6 2 9 2 14C2 20 5 26 9 26C11 26 13 24 15 22H25C27 24 29 26 31 26C35 26 38 20 38 14C38 9 35 6 32 6H8Z" fill="rgba(56,189,248,0.15)" stroke="#38bdf8" stroke-width="1.5"/>
+        <rect x="10" y="11" width="3" height="8" rx="1" fill="#38bdf8"/>
+        <rect x="8" y="13" width="7" height="3" rx="1" fill="#38bdf8"/>
+        <circle cx="28" cy="12" r="2" fill="#ec4899" opacity="0.9"/>
+        <circle cx="32" cy="14.5" r="2" fill="#38bdf8" opacity="0.9"/>
+        <circle cx="28" cy="17" r="2" fill="#5eead4" opacity="0.9"/>
+        <circle cx="24" cy="14.5" r="2" fill="#f59e0b" opacity="0.9"/>
+        <rect x="18" y="10" width="4" height="1.5" rx="0.75" fill="#475569"/>
+        <path d="M8 7C8 7 10 4 14 4H18" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M32 7C32 7 30 4 26 4H22" stroke="#0284c7" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      JOSH ROCHA
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#projects">Projects</a></li>
+      <li><a href="index.html#experience">Experience</a></li>
+      <li><a href="index.html#skills">Skills</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="files/Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
+    </ul>
+    <a href="index.html#connect" class="nav-resume-btn">Connect</a>
+    <div class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-tag">Case Study · VR Science Experience</div>
+    <h1>DEAN'S<br>BLUE HOLE</h1>
+    <p class="hero-sub">A seated VR dive into one of the deepest marine sinkholes on Earth. Players pilot The Globule, a glass research sub, while marine scientist Dr. Claire Paris guides them from the sunlit reef to the dark cave floor, using real hydrophone science along the way.</p>
+    <div class="meta-row">
+      <div class="meta-pill"><span class="label">Engine</span><span class="value">Unity (URP)</span></div>
+      <div class="meta-pill"><span class="label">Language</span><span class="value">C#</span></div>
+      <div class="meta-pill"><span class="label">Platform</span><span class="value">Meta Quest</span></div>
+      <div class="meta-pill"><span class="label">Timeline</span><span class="value">Jun – Dec 2026</span></div>
+      <div class="meta-pill"><span class="label">Studio</span><span class="value">The VESL · UM</span></div>
+      <div class="meta-pill"><span class="label">Team</span><span class="value">5 + Scientist</span></div>
+      <div class="meta-pill"><span class="label">My Role</span><span class="value">Unity Developer</span></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <div class="content">
+
+    <div class="intro-grid fade-up">
+      <div>
+        <div class="section-label">The Concept</div>
+        <h2 class="block-title">Listen to the Ocean Like Never Before</h2>
+        <p class="prose">Dean's Blue Hole in the Bahamas plunges more than <strong>200 meters</strong> into an ancient, flooded cave system. Very few people will ever see it. This project brings it to anyone with a headset.</p>
+        <p class="prose">Built at the <strong>VESL (Virtual Experiences Simulation Lab)</strong> with University of Miami marine scientist <strong>Dr. Claire Paris</strong>, the experience turns her research on ocean acoustics and larval fish into a guided dive. The player never leaves their seat. Instead, they run the sub's console: deploying a hydrophone, reading a live spectrogram, launching a cave rover, and photographing what they find.</p>
+      </div>
+      <div class="img-block">
+        <img src="images/dbh-card.jpg" alt="The Globule research submarine in the blue hole">
+      </div>
+    </div>
+
+    <div class="full-section fade-up" id="clipsSection">
+      <div class="section-label">In-Headset Moments</div>
+      <h2 class="block-title">Clips From the Dive</h2>
+      <div class="clips-grid">
+        <div class="clip-card"><div class="clip-media"><video src="videos/dbh-hologram.mp4" poster="images/dbh-hologram-poster.jpg" muted loop playsinline preload="none"></video><div class="clip-hint"><span class="hint-icon">▶</span><span class="hint-text">Hover to play</span></div></div><div class="clip-info"><h4>Claire's Hologram Call</h4><p>At the surface, the console projects a cyan hologram of Dr. Paris to brief the player.</p></div></div>
+        <div class="clip-card"><div class="clip-media"><video src="videos/dbh-bluetang.mp4" poster="images/dbh-bluetang-poster.jpg" muted loop playsinline preload="none"></video><div class="clip-hint"><span class="hint-icon">▶</span><span class="hint-text">Hover to play</span></div></div><div class="clip-info"><h4>HUD Detection</h4><p>Teal Heads-Up Display brackets lock onto the school of blue tang as it flocks over the reef.</p></div></div>
+        <div class="clip-card"><div class="clip-media"><video src="videos/dbh-hydrophone.mp4" poster="images/dbh-hydrophone-poster.jpg" muted loop playsinline preload="none"></video><div class="clip-hint"><span class="hint-icon">▶</span><span class="hint-text">Hover to play</span></div></div><div class="clip-info"><h4>Robotic Arm</h4><p>The player steers the arm with the joystick to clip the hydrophone onto its bracket.</p></div></div>
+        <div class="clip-card"><div class="clip-media"><video src="videos/dbh-tarpon.mp4" poster="images/dbh-tarpon-poster.jpg" muted loop playsinline preload="none"></video><div class="clip-hint"><span class="hint-icon">▶</span><span class="hint-text">Hover to play</span></div></div><div class="clip-info"><h4>Tarpon in the Light</h4><p>With the lights on, the HUD tracks a pack of tarpon circling the Globule.</p></div></div>
+        <div class="clip-card"><div class="clip-media"><video src="videos/dbh-rover.mp4" poster="images/dbh-rover-poster.jpg" muted loop playsinline preload="none"></video><div class="clip-hint"><span class="hint-icon">▶</span><span class="hint-text">Hover to play</span></div></div><div class="clip-info"><h4>Cave Rover</h4><p>The rover leaves its dock and heads into the hidden cave.</p></div></div>
+        <div class="clip-card"><div class="clip-media"><video src="videos/dbh-octopus.mp4" poster="images/dbh-octopus-poster.jpg" muted loop playsinline preload="none"></video><div class="clip-hint"><span class="hint-icon">▶</span><span class="hint-text">Hover to play</span></div></div><div class="clip-info"><h4>Something in the Dark</h4><p>Past 100 meters, a giant octopus drifts out of the darkness.</p></div></div>
+      </div>
+    </div>
+
+    <div class="full-section fade-up">
+      <div class="section-label">Scene by Scene</div>
+      <h2 class="block-title">The Descent</h2>
+      <p class="prose" style="max-width:780px;">The experience is split into eight scenes tied to real depth. Every sensor on the console, the music and Claire's narration change as the Globule sinks. <span class="gauge-note">Watch the depth gauge on the right as you scroll.</span></p>
+      <div class="dive">
+        <div class="dive-stop" data-depth="0"><div class="dive-head"><span class="dive-depth">SURFACE</span><h4>01 · Incoming Call</h4></div><p>The player sits in the cockpit at the surface, surrounded by 360° footage of the real blue hole. A ringing console prompts them to answer, and Claire appears as a hologram rising from a beam of light.</p><div class="interact"><span class="chip">Hologram video</span><span class="chip">360° skybox</span><span class="chip">3D ring audio</span></div></div>
+        <div class="dive-stop" data-depth="0"><div class="dive-head"><span class="dive-depth">0 M</span><h4>02 · Awaiting Descent</h4></div><p>Claire switches to the audio channel and walks through the console: oxygen, depth and light sensors, and a spectrogram already reacting to surface sounds. Then a countdown, and the ballast purges.</p><div class="interact"><span class="chip">Sensor callouts</span><span class="chip">Live spectrogram</span></div></div>
+        <div class="dive-stop" data-depth="10"><div class="dive-head"><span class="dive-depth">0 – 10 M</span><h4>03 · The Vibrant Reef</h4></div><p>The 360° video fades into a CG underwater world. A freediver waves as they pass, a school of blue tang flocks through the coral, and the player targets a great barracuda to unlock a short video about it.</p><div class="interact"><span class="chip">Target-the-fish game</span><span class="chip">Flocking AI</span><span class="chip">HUD brackets</span></div></div>
+        <div class="dive-stop" data-depth="30"><div class="dive-head"><span class="dive-depth">10 – 30 M</span><h4>04 · Sounds of the Deep</h4></div><p>The player deploys a hydrophone with the robotic arm, which a curious tarpon knocks loose on the first try. Once it's secured, the spectrogram picks up squirrelfish pulses and snapping shrimp, and a fish memory quiz tests what they heard.</p><div class="interact"><span class="chip">Robotic arm + joystick</span><span class="chip">Analyze audio</span><span class="chip">Fish memory game</span></div></div>
+        <div class="dive-stop" data-depth="50"><div class="dive-head"><span class="dive-depth">30 – 50 M</span><h4>05 · Entering Darkness</h4></div><p>The light sensor drops, so the player switches on the Globule's lights and takes their first photo. They then deploy a glowing light trap to attract plankton and larval fish.</p><div class="interact"><span class="chip">Lights on</span><span class="chip">Photo capture</span><span class="chip">Light trap</span></div></div>
+        <div class="dive-stop" data-depth="85"><div class="dive-head"><span class="dive-depth">50 – 85 M</span><h4>06 · Cave Exploration</h4></div><p>The player launches a rover into a hidden cave full of stalactites and sandfalls. A distant whale call shows the cave links to the open ocean. The rover docks, and a short film on freediving plays.</p><div class="interact"><span class="chip">Rover launch</span><span class="chip">ROV camera photos</span><span class="chip">Whale song</span></div></div>
+        <div class="dive-stop" data-depth="100"><div class="dive-head"><span class="dive-depth">100 M+</span><h4>07 · Unknown Territory</h4></div><p>Visibility nearly vanishes. Something huge brushes past the glass, and the player has to tune the camera's focus to reveal a massive tentacle. Is it the legendary Lusca?</p><div class="interact"><span class="chip">Focus adjustment game</span><span class="chip">Glass crack</span></div></div>
+        <div class="dive-stop" data-depth="200"><div class="dive-head"><span class="dive-depth">FLOOR</span><h4>08 · In Search of Lusca</h4></div><p>On the floor of the blue hole, a seafloor scan finds plastic netting and a bottle that don't belong there. Claire closes the dive with a message about protecting the ocean, and every photo the player took plays back as a recap.</p><div class="interact"><span class="chip">Seafloor scan</span><span class="chip">Photo recap</span></div></div>
+      </div>
+    </div>
+
+    <div class="full-section fade-up">
+      <div class="section-label">Interactive Console</div>
+      <h2 class="block-title">Inside The Globule</h2>
+      <p class="prose" style="max-width:780px;">The whole experience is played from this console, so its layout came straight from the design doc. Here's a working mini version: press the buttons to try the systems I built.</p>
+      <div class="console" id="console">
+        <div class="console-top">
+          <div class="sensor"><div class="s-lbl">Oxygen</div><div class="s-val" id="sOxy">STEADY</div><div class="s-bar"><span style="width:100%"></span></div></div>
+          <div class="sensor"><div class="s-lbl">Depth</div><div class="s-val" id="sDepth">0 M</div><div class="s-bar"><span id="bDepth" style="width:0%"></span></div></div>
+          <div class="sensor"><div class="s-lbl">Light</div><div class="s-val" id="sLight">HIGH</div><div class="s-bar"><span id="bLight" style="width:100%"></span></div></div>
+          <div class="sensor"><div class="s-lbl">Wall Distance</div><div class="s-val" id="sWall">N/A</div><div class="s-bar"><span id="bWall" style="width:0%"></span></div></div>
+        </div>
+        <div class="spectro"><canvas id="spectro" width="512" height="192"></canvas><span class="s-tag" id="spectroTag">Spectrogram · Surface activity</span></div>
+        <div class="console-bottom">
+          <div class="hud"><span class="blip"></span><span id="hudText">Heads-Up Display · Standby</span></div>
+          <div class="c-btn" id="btnDescend">DESCEND</div>
+          <div class="c-btn" id="btnLights">LIGHTS</div>
+          <div class="c-btn" id="btnPhoto">CAPTURE</div>
+        </div>
+        <div class="console-note">Descend to change the sensors and the spectrogram. Lights unlock below 30 m, just like in the headset.</div>
+      </div>
+    </div>
+
+    <div class="full-section fade-up">
+      <div class="section-label">Systems Design</div>
+      <h2 class="block-title">Core Systems</h2>
+      <div class="mechanics-grid">
+        <div class="mechanic-item"><div class="mechanic-icon">📟</div><div><h5>Live Sensor Console</h5><p>Depth, oxygen, light and wall-distance meters update with the descent. The wall sensor raycasts against the blue hole's walls.</p></div></div>
+        <div class="mechanic-item"><div class="mechanic-icon">〰️</div><div><h5>Reactive Spectrogram</h5><p>The spectrogram works across scenes and is synced to the "Sounds of the Deep" audio, peaking for squirrelfish, shrimp and the distant whale.</p></div></div>
+        <div class="mechanic-item"><div class="mechanic-icon">🎯</div><div><h5>Heads-Up Display AI</h5><p>Teal detection brackets lock onto fish on cue, timed to their swim paths and Claire's dialogue in scenes 3 to 8.</p></div></div>
+        <div class="mechanic-item"><div class="mechanic-icon">🦾</div><div><h5>Robotic Arm</h5><p>A joystick drives the arm to place the hydrophone and light trap, with a claw grip and a jolt when the tarpon strikes.</p></div></div>
+        <div class="mechanic-item"><div class="mechanic-icon">📸</div><div><h5>Photo Capture & Recap</h5><p>A dedicated camera with flash and shutter sound. The photos you take, plus preset shots, play back in order at the end.</p></div></div>
+        <div class="mechanic-item"><div class="mechanic-icon">🛰️</div><div><h5>Cave Rover</h5><p>The rover deploys, follows a path with look-ahead turning, takes ROV-camera photos, and docks back on the Globule.</p></div></div>
+        <div class="mechanic-item"><div class="mechanic-icon">🐟</div><div><h5>Fish Flocking</h5><p>A custom BlueTangFlockManager gives each fish its own delay, speed and turning so the school moves naturally.</p></div></div>
+        <div class="mechanic-item"><div class="mechanic-icon">🔒</div><div><h5>Scene & Depth Locks</h5><p>Buttons stay disabled until the right moment. A 3D attention ping and controller vibration show players what to press next.</p></div></div>
+      </div>
+    </div>
+
+    <div class="full-section fade-up">
+      <div class="section-label">Grounded in Research</div>
+      <h2 class="block-title">Real Science, Real Sounds</h2>
+      <p class="prose" style="max-width:800px;">The dive is built on Dr. Paris's real measurements from the blue hole. Scene depths follow the hole's real shape, the hydrophone goes near the ledge where the research hydrophone was placed, and sound gets quieter as the Globule descends, just like in the data. The whale in the cave is a real recording from 180 meters.</p>
+      <div class="fig-grid">
+        <div><div class="fig" onclick="openFig(this)"><img src="images/dbh-depth-profile.png" alt="Cross sections of Dean's Blue Hole showing width by depth, and sound amplitude decreasing with depth"></div><p class="fig-cap">Cross sections of the blue hole and the drop in sound level with depth, used to set scene depths and the hydrophone's position.</p></div>
+        <div><div class="fig" onclick="openFig(this)"><img src="images/dbh-whale-spectrogram.png" alt="Waveform and spectrogram of a whale call recorded at 180 meters"></div><p class="fig-cap">A whale call recorded at 180 m. It's the sound the in-game spectrogram reacts to in the cave scene.</p></div>
+      </div>
+    </div>
+
+    <div class="full-section fade-up">
+      <div class="section-label">Dev Log</div>
+      <h2 class="block-title">Six Months, Month by Month</h2>
+      <div class="month-grid">
+        <div class="month"><div class="m">JUN</div><p>Project setup, first fish, hydrophone and bracket assets, XR Origin fixes, and a cockpit redo.</p></div>
+        <div class="month"><div class="m">JUL</div><p>Depth, oxygen and light sensors, the photo system, the spectrogram, the wall sensor, and scenes 4 and 5 completed.</p></div>
+        <div class="month"><div class="m">AUG</div><p>The AI detection system, rover paths, Quest performance fixes, audio balance, and Claire's hologram.</p></div>
+        <div class="month"><div class="m">SEP</div><p>More photo moments, the exit flow, blue tang flocking, button hover states, and the joystick-driven light trap.</p></div>
+        <div class="month"><div class="m">OCT</div><p>The new cave model, Figma UI for the quiz and focus games, a start screen, and fixing the APK crash.</p></div>
+        <div class="month"><div class="m">NOV</div><p>Robotic arm, Blender-made fish and props, a new rover, the freediver, the new Globule console, and the VESL splash screen.</p></div>
+        <div class="month"><div class="m">DEC</div><p>Haptics, attention pings, sandfalls, the Lusca encounter, and a seamless 360° surface-to-dive video.</p></div>
+      </div>
+    </div>
+
+    <div class="full-section fade-up">
+      <div class="section-label">The Team</div>
+      <h2 class="block-title">Who Made the Dive</h2>
+      <p class="prose" style="max-width:780px;">Dean's Blue Hole was a team build at the VESL, with Dr. Claire Paris as the science lead and the voice of the dive.</p>
+      <div class="process-steps">
+        <div class="step-card"><div class="step-num">01</div><h4>Unity Developer · Me</h4><p>Built the scene flow, console systems, interactions and creature behavior, and shipped the Quest builds.</p></div>
+        <div class="step-card"><div class="step-num">02</div><h4>Project Manager</h4><p>Ran the schedule, the asset tracker and the weekly reviews from script to demo.</p></div>
+        <div class="step-card"><div class="step-num">03</div><h4>UX Designer</h4><p>Designed the console and minigame UI in Figma, from the quiz to the focus game.</p></div>
+        <div class="step-card"><div class="step-num">04</div><h4>3D Designer</h4><p>Modeled the Globule, the cockpit, the sea life and the cave environment.</p></div>
+        <div class="step-card"><div class="step-num">05</div><h4>Audio Engineer</h4><p>Created the music, ambience and sound effects that change with every depth.</p></div>
+        <div class="step-card"><div class="step-num">06</div><h4>Dr. Claire Paris</h4><p>University of Miami marine scientist who provided the research, the recordings and her voice.</p></div>
+      </div>
+    </div>
+
+    <div class="full-section fade-up">
+      <div class="section-label">My Contributions</div>
+      <h2 class="block-title">What I Built</h2>
+      <div class="next-list">
+        <div class="next-item"><span class="bullet">▸</span><p><strong style="color:var(--text)">Scene flow & descent</strong>: Wrote and debugged the scene scripts that drive the descent from the surface to the floor, keeping depth, audio, video and dialogue in sync.</p></div>
+        <div class="next-item"><span class="bullet">▸</span><p><strong style="color:var(--text)">Console systems</strong>: Built the sensor meters, the spectrogram, the Heads-Up Display detection brackets, button locks, hover states, haptics and attention pings.</p></div>
+        <div class="next-item"><span class="bullet">▸</span><p><strong style="color:var(--text)">Interactions & minigames</strong>: Barracuda targeting, hydrophone and light-trap deployment with the robotic arm, the fish memory quiz, the focus game and photo capture.</p></div>
+        <div class="next-item"><span class="bullet">▸</span><p><strong style="color:var(--text)">Creatures & rover</strong>: Path following for the fish, the octopus and the rover, plus the blue tang flocking system and swimming that looks natural.</p></div>
+        <div class="next-item"><span class="bullet">▸</span><p><strong style="color:var(--text)">Claire's hologram</strong>: Integrated a transparent HeyGen video with a projection beam, pop-in and glitch effects, and a custom cyan tint shader.</p></div>
+        <div class="next-item"><span class="bullet">▸</span><p><strong style="color:var(--text)">Quest builds & polish</strong>: Performance tuning, audio mixing, 360° video encoding, and getting stable APK builds onto the headset.</p></div>
+      </div>
+    </div>
+
+    <div class="full-section fade-up">
+      <div class="section-label">Challenges & Solutions</div>
+      <h2 class="block-title">What I Overcame</h2>
+      <div class="challenges-grid">
+        <div class="challenge-pair">
+          <div class="challenge-card problem"><span class="ch-label">Challenge</span><h4>360° Video Froze the Quest</h4><p>The new 5.7K, 60 fps surface video (about 90 Mbps) was too heavy for the headset. It froze and broke the descent.</p></div>
+          <div class="challenge-card solution"><span class="ch-label">Solution</span><h4>Re-encoded for Headset</h4><p>Re-encoded to 4096×2048 HEVC at 29.97 fps and 11 to 16 Mbps with no audio, and joined the surface loop and dive into one seamless clip.</p></div>
+        </div>
+        <div class="challenge-pair">
+          <div class="challenge-card problem"><span class="ch-label">Challenge</span><h4>Metallic Water & Lost Fog</h4><p>In the headset the water looked like metal, and the build stripped the fog, so the underwater look vanished.</p></div>
+          <div class="challenge-card solution"><span class="ch-label">Solution</span><h4>VR Shader + Fog Settings</h4><p>Swapped the water material to the PW_Water_VR shader and set fog stripping to Custom so the fog shaders were kept in the build.</p></div>
+        </div>
+        <div class="challenge-pair">
+          <div class="challenge-card problem"><span class="ch-label">Challenge</span><h4>UI Blurred Underwater</h4><p>The underwater effect blurred every info panel and image into the background.</p></div>
+          <div class="challenge-card solution"><span class="ch-label">Solution</span><h4>Plane-Based Panels</h4><p>Rebuilt info panels on planes with image components and no transparent materials, so they stay sharp through the water.</p></div>
+        </div>
+        <div class="challenge-pair">
+          <div class="challenge-card problem"><span class="ch-label">Challenge</span><h4>APK Crashed on Launch</h4><p>The build compiled but crashed as soon as it opened on the Quest.</p></div>
+          <div class="challenge-card solution"><span class="ch-label">Solution</span><h4>Tracked to One Canvas</h4><p>Traced it to the focus game's canvas, removed leftover buttons, and cleared the stale slider reference in the inspector.</p></div>
+        </div>
+        <div class="challenge-pair">
+          <div class="challenge-card problem"><span class="ch-label">Challenge</span><h4>Frame Rate Lag</h4><p>The full cave scene with fish, lights and water dropped frames on standalone hardware.</p></div>
+          <div class="challenge-card solution"><span class="ch-label">Solution</span><h4>URP Tuning</h4><p>Removed cast shadows and tuned URP values until the dive ran smoothly on the headset.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="full-section fade-up">
+      <div class="section-label">Results</div>
+      <h2 class="block-title">What We Delivered</h2>
+      <p class="prose" style="max-width:780px; margin-bottom:0;">Over six months of weekly iteration, Dean's Blue Hole went from a script to a <strong>complete, guided VR science dive on Meta Quest</strong>. It turns real marine research into something you can hear, see and do with your own hands.</p>
+      <div class="outcomes-bar">
+        <div class="outcome-stat"><div class="num">8</div><div class="desc">Scenes from<br>surface to floor</div></div>
+        <div class="outcome-stat"><div class="num">4</div><div class="desc">Minigames &amp;<br>science tasks</div></div>
+        <div class="outcome-stat"><div class="num">10+</div><div class="desc">Marine species<br>to discover</div></div>
+        <div class="outcome-stat"><div class="num">6</div><div class="desc">Months of<br>development</div></div>
+      </div>
+    </div>
+
+    <div class="full-section fade-up">
+      <div class="section-label">The Trailer</div>
+      <h2 class="block-title">Watch the Full Dive</h2>
+      <div class="video-embed-wrap">
+        <iframe src="https://www.youtube.com/embed/YdxVOElGZao?rel=0" title="Dean's Blue Hole VR experience" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <div class="cta-block fade-up">
+      <h3>Ready to Dive?</h3>
+      <p>Watch the full experience, or head back to see more of my work.</p>
+      <div class="cta-btns">
+        <a href="https://youtu.be/YdxVOElGZao" target="_blank" rel="noopener noreferrer" class="btn-primary">Watch on YouTube ↗</a>
+        <a href="index.html" class="btn-outline">← Back to Portfolio</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="depth-gauge" aria-hidden="true">
+    <div class="gauge-readout"><span class="lbl">DEPTH</span><span class="val" id="gVal">0 M</span><span class="zone" id="gZone">Surface</span></div>
+    <div class="gauge-track"><div class="gauge-dot" id="gDot"></div></div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">✕ CLOSE</button>
+    <div class="lightbox-img-wrap"><img id="lightbox-img" src="" alt="" style="background:#fff"></div>
+  </div>
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Bubbles
+    const bubbles = document.querySelector('.bubbles');
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement('div'); b.className = 'bubble';
+      const s = 4 + Math.random() * 12;
+      b.style.width = b.style.height = s + 'px';
+      b.style.left = Math.random() * 100 + '%';
+      b.style.animationDuration = 10 + Math.random() * 14 + 's';
+      b.style.animationDelay = -Math.random() * 20 + 's';
+      bubbles.appendChild(b);
+    }
+
+    // Scroll-driven depth gauge + background darkening
+    const MAX_DEPTH = 202;
+    const zones = [[0,'Surface'],[1,'Vibrant reef'],[10,'Sounds of the deep'],[30,'Entering darkness'],[55,'Cave zone'],[100,'Unknown territory'],[180,'Blue hole floor']];
+    const gVal = document.getElementById('gVal'), gZone = document.getElementById('gZone'), gDot = document.getElementById('gDot');
+    function onScroll() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      const d = Math.round(Math.pow(p, 1.6) * MAX_DEPTH);
+      gVal.textContent = d + ' M';
+      let z = zones[0][1]; zones.forEach(([m, n]) => { if (d >= m) z = n; }); gZone.textContent = z;
+      gDot.style.top = (p * 100) + '%';
+      const l = 7 - p * 5; document.body.style.backgroundColor = `hsl(215, 70%, ${l}%)`;
+    }
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+    // Clips: hover to play with a mouse, tap to play/pause on touch screens
+    const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    document.querySelectorAll('.clip-card').forEach(card => {
+      const v = card.querySelector('video');
+      const hint = card.querySelector('.hint-text');
+      if (!canHover) hint.textContent = 'Tap to play';
+      const play = () => { v.play().then(() => card.classList.add('playing')).catch(() => {}); };
+      const stop = () => { v.pause(); card.classList.remove('playing'); };
+      v.addEventListener('error', () => card.remove());
+      if (canHover) {
+        card.addEventListener('mouseenter', play);
+        card.addEventListener('mouseleave', stop);
+      }
+      card.querySelector('.clip-media').addEventListener('click', () => {
+        if (canHover) return;
+        if (v.paused) {
+          document.querySelectorAll('.clip-card.playing').forEach(c => { if (c !== card) { c.querySelector('video').pause(); c.classList.remove('playing'); } });
+          play();
+        } else stop();
+      });
+      new IntersectionObserver(([e]) => { if (!e.isIntersecting) stop(); }).observe(card);
+    });
+
+    // Mini console
+    // Depth stages mirror SimpleSpectrogram.SetModeFromDepth() in the Unity project
+    const stages = [
+      { d: 0,   light: 'HIGH',     lp: 100, wall: 'N/A',     wp: 0,   mode: 'Surface',      tag: 'Surface sounds',             hud: 'Standby' },
+      { d: 8,   light: 'HIGH',     lp: 85,  wall: 'FAR',     wp: 20,  mode: 'Reef',         tag: 'Reef activity',              hud: 'Blue tang detected' },
+      { d: 25,  light: 'MODERATE', lp: 55,  wall: 'CLOSING', wp: 50,  mode: 'MarineLife',   tag: 'Marine-life analysis',       hud: 'Cubera snapper detected' },
+      { d: 50,  light: 'LOW',      lp: 15,  wall: 'NEAR',    wp: 75,  mode: 'DeepSparse',   tag: 'Faint deep-water signals',   hud: 'Tarpon detected' },
+      { d: 85,  light: 'DARK',     lp: 5,   wall: 'CAVE',    wp: 90,  mode: 'CaveWhale',    tag: 'Cave · low-frequency whale', hud: 'Cave entrance detected', enter: () => spec.triggerWhaleSignal() },
+      { d: 110, light: 'NONE',     lp: 0,   wall: 'UNKNOWN', wp: 100, mode: 'Interference', tag: 'Interference · anomaly',     hud: 'Unidentified · large',   enter: () => spec.triggerInterference() }
+    ];
+    let si = 0, lightsOn = false;
+    const $ = id => document.getElementById(id);
+    function renderConsole() {
+      const s = stages[si];
+      $('sDepth').textContent = s.d + ' M'; $('bDepth').style.width = Math.min(100, s.d / 1.1) + '%';
+      $('sLight').textContent = lightsOn && s.d >= 30 ? 'LIGHTS ON' : s.light; $('bLight').style.width = (lightsOn && s.d >= 30 ? 100 : s.lp) + '%';
+      $('sWall').textContent = s.wall; $('bWall').style.width = s.wp + '%';
+      $('spectroTag').textContent = 'Spectrogram · ' + s.tag;
+      if (window.spec) spec.mode = s.mode;
+      $('hudText').textContent = 'Heads-Up Display · ' + s.hud;
+      $('btnDescend').textContent = si === stages.length - 1 ? 'RESURFACE' : 'DESCEND';
+      $('btnLights').style.opacity = s.d >= 30 ? 1 : 0.35;
+      $('console').style.background = `linear-gradient(180deg, hsla(210,70%,${12 - si * 1.6}%,0.95), rgba(4,10,22,0.95))`;
+    }
+    $('btnDescend').addEventListener('click', () => { si = si === stages.length - 1 ? 0 : si + 1; if (si === 0) { lightsOn = false; $('btnLights').classList.remove('on'); } renderConsole(); if (stages[si].enter) stages[si].enter(); });
+    $('btnLights').addEventListener('click', () => { if (stages[si].d < 30) return; lightsOn = !lightsOn; $('btnLights').classList.toggle('on', lightsOn); renderConsole(); });
+    $('btnPhoto').addEventListener('click', () => { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = 0.85; requestAnimationFrame(() => { f.style.transition = 'opacity 0.6s ease'; f.style.opacity = 0; }); $('btnPhoto').textContent = 'CAPTURED'; setTimeout(() => $('btnPhoto').textContent = 'CAPTURE', 1200); });
+    renderConsole();
+
+    // Spectrogram: a direct port of SimpleSpectrogram.cs from the DBH Unity project.
+    // Same texture size, scroll speed, colors, modes, bands, bursts and blending.
+    const spec = (() => {
+      const cv = $('spectro'), cx = cv.getContext('2d');
+      const W = 512, H = 192;                       // textureWidth / textureHeight
+      const columnsPerUpdate = 4, updateInterval = 0.025;
+      const visibilityBoost = 2.2, minimumVisibleIntensity = 0.18;
+      const whaleMainWaveHeight = 0.09, whaleSecondWaveHeight = 0.07, whaleThirdWaveHeight = 0.05;
+      const whaleMovementSpeed = 1.6, whaleBurstChance = 0.08;
+      const transparentColor = [0, 0, 0, 0];
+      const faintColor  = [0.15, 0.8, 1, 0.55];
+      const normalColor = [0.2, 0.95, 1, 0.85];
+      const strongColor = [0.85, 1, 1, 1];
+      // Only the newest column is ever drawn into (as in the C# script), so we keep one column
+      // of RGBA floats and scroll the canvas itself instead of shifting every pixel.
+      const px = new Float32Array(H * 4);           // row 0 = bottom (Unity texture space)
+      const colImg = cx.createImageData(columnsPerUpdate, H);
+      let phase = 0, pulseTimer = 0, spikeStrength = 0, spikeDuration = 0, spikeTimer = 0;
+      const S = { mode: 'Surface' };
+
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const rndInt = (a, b) => Math.floor(rnd(a, b));  // Random.Range(int, int) is max-exclusive
+      const clamp01 = v => Math.max(0, Math.min(1, v));
+      const lerp = (a, b, t) => a + (b - a) * clamp01(t);
+      const lerpC = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)];
+
+      function blendPixel(x, y, intensity) {
+        if (x < 0 || x >= W || y < 0 || y >= H) return;
+        intensity *= visibilityBoost;
+        if (intensity > 0) intensity = Math.max(intensity, minimumVisibleIntensity);
+        intensity = clamp01(intensity);
+        let target;
+        if (intensity < 0.35) target = lerpC(transparentColor, faintColor, intensity / 0.35);
+        else if (intensity < 0.75) target = lerpC(faintColor, normalColor, (intensity - 0.35) / 0.4);
+        else target = lerpC(normalColor, strongColor, (intensity - 0.75) / 0.25);
+        const i = y * 4, t = clamp01(target[3] + intensity * 0.5);
+        for (let k = 0; k < 4; k++) px[i + k] = lerp(px[i + k], target[k], t);
+      }
+      function drawBand(x, ny, thickness, intensity) {
+        const cy = Math.round(clamp01(ny) * (H - 1));
+        for (let o = -thickness; o <= thickness; o++) {
+          const y = cy + o; if (y < 0 || y >= H) continue;
+          blendPixel(x, y, intensity * (1 - (Math.abs(o) / Math.max(1, thickness)) * 0.7));
+        }
+      }
+      function drawDot(x, ny, radius, intensity) {
+        const cy = Math.round(clamp01(ny) * (H - 1));
+        for (let o = -radius; o <= radius; o++) {
+          const y = cy + o; if (y < 0 || y >= H) continue;
+          blendPixel(x, y, intensity * (1 - Math.abs(o) / Math.max(1, radius + 1)));
+        }
+      }
+      function drawVerticalBurst(x, nh, intensity) {
+        const maxY = Math.round(clamp01(nh) * (H - 1));
+        for (let y = 0; y <= maxY; y++) {
+          const pos = y / Math.max(1, maxY);
+          const breakup = rnd(0.45, 1), falloff = lerp(1, 0.35, pos);
+          if (Math.random() > 0.18) blendPixel(x, y, intensity * falloff * breakup);
+        }
+      }
+      function drawBrokenNoiseColumn(x) {
+        const segs = rndInt(3, 9);
+        for (let i = 0; i < segs; i++) {
+          const y = rndInt(0, H), size = rndInt(1, 6), inten = rnd(0.25, 0.85);
+          for (let o = -size; o <= size; o++) { const ty = y + o; if (ty >= 0 && ty < H) blendPixel(x, ty, inten); }
+        }
+      }
+      const sin = Math.sin;
+      const modes = {
+        Surface(x) {
+          drawBand(x, 0.18 + sin(phase * 0.65) * 0.035, 3, 0.34);
+          drawBand(x, 0.34 + sin(phase * 0.4 + 1.7) * 0.025, 2, 0.2);
+          if (Math.random() < 0.08) drawDot(x, rnd(0.45, 0.8), rndInt(1, 3), 0.3);
+        },
+        Reef(x) {
+          drawBand(x, 0.2 + sin(phase * 0.8) * 0.05, 3, 0.42);
+          drawBand(x, 0.47 + sin(phase * 1.6) * 0.04, 2, 0.34);
+          drawBand(x, 0.7 + sin(phase * 2.1) * 0.025, 1, 0.23);
+          if (Math.random() < 0.2) drawDot(x, rnd(0.25, 0.9), rndInt(1, 4), 0.45);
+        },
+        MarineLife(x) {
+          const r = Math.pow(Math.max(0, sin(phase * 2.4)), 8);
+          drawBand(x, 0.24, 3, 0.35 + r * 0.55);
+          drawBand(x, 0.38, 2, 0.25 + r * 0.42);
+          if (Math.random() < 0.27) drawVerticalBurst(x, rnd(0.45, 0.95), rnd(0.35, 0.8));
+        },
+        DeepSparse(x) {
+          drawBand(x, 0.16 + sin(phase * 0.3) * 0.02, 3, 0.34);
+          drawBand(x, 0.28 + sin(phase * 0.22 + 1.2) * 0.018, 2, 0.22);
+          if (Math.random() < 0.10) drawDot(x, rnd(0.25, 0.72), rndInt(2, 4), 0.42);
+        },
+        CaveWhale(x) {
+          const m = sin(phase * 1.4) * whaleMainWaveHeight, s2 = sin(phase * 1.05 + 1.2) * whaleSecondWaveHeight;
+          const s3 = sin(phase * 0.8 + 2.4) * whaleThirdWaveHeight, s4 = sin(phase * 0.6 + 3.1) * 0.035;
+          const wp = 0.5 + 0.5 * sin(phase * 0.65), sp = 0.5 + 0.5 * sin(phase * 0.42 + 1.5);
+          drawBand(x, 0.18 + m, 5, 0.52 + wp * 0.38);
+          drawBand(x, 0.36 + s2, 3, 0.4 + wp * 0.32);
+          drawBand(x, 0.54 + s3, 2, 0.3 + sp * 0.28);
+          drawBand(x, 0.69 + s4, 1, 0.18 + sp * 0.18);
+          if (Math.random() < whaleBurstChance) drawVerticalBurst(x, rnd(0.45, 0.78), rnd(0.4, 0.75));
+          if (Math.random() < 0.12) drawDot(x, rnd(0.15, 0.7), rndInt(1, 4), rnd(0.4, 0.8));
+        },
+        Interference(x) {
+          const j = rnd(-0.035, 0.035);
+          drawBand(x, 0.14 + j, rndInt(2, 6), rnd(0.2, 0.55));
+          drawBand(x, 0.3 - j, rndInt(1, 4), rnd(0.12, 0.38));
+          if (Math.random() < 0.22) drawVerticalBurst(x, rnd(0.45, 1), rnd(0.45, 1));
+          if (Math.random() < 0.12) drawBrokenNoiseColumn(x);
+        }
+      };
+      const speeds = { Surface: 1.1, Reef: 1.8, MarineLife: 2.3, DeepSparse: 0.7, CaveWhale: whaleMovementSpeed, Interference: 2.8 };
+
+      function drawTriggeredSpike(x) {
+        if (spikeTimer <= 0 || spikeDuration <= 0) return;
+        const strength = spikeStrength * sin((1 - spikeTimer / spikeDuration) * Math.PI);
+        if (S.mode === 'CaveWhale') {
+          const mv = sin(phase * 1.7) * 0.06;
+          drawBand(x, 0.14 + mv, 6, 0.65 * strength);
+          drawBand(x, 0.3 - mv * 0.6, 4, 0.52 * strength);
+          drawBand(x, 0.47 + mv * 0.4, 3, 0.4 * strength);
+          if (Math.random() < 0.12) drawVerticalBurst(x, 0.75, 0.65 * strength);
+        } else if (S.mode === 'Interference') {
+          drawVerticalBurst(x, 1, strength); drawBrokenNoiseColumn(x);
+        } else drawVerticalBurst(x, 0.95, strength);
+      }
+      function drawNewestColumn() {
+        const x = W - 1;
+        phase += (speeds[S.mode] || 1) * updateInterval;
+        pulseTimer += updateInterval;
+        px.fill(0);   // scrolled-in column starts transparent (ScrollLeftOneColumn + FadeNewestColumn)
+        modes[S.mode](x);
+        drawTriggeredSpike(x);
+      }
+      function tick() {
+        if (spikeTimer > 0) { spikeTimer -= updateInterval; if (spikeTimer <= 0) { spikeTimer = 0; spikeStrength = 0; } }
+        const d = colImg.data;
+        for (let c = 0; c < columnsPerUpdate; c++) {
+          drawNewestColumn();
+          for (let y = 0; y < H; y++) {                 // flip: Unity textures start at the bottom
+            const o = ((H - 1 - y) * columnsPerUpdate + c) * 4, i = y * 4;
+            d[o] = px[i] * 255; d[o + 1] = px[i + 1] * 255; d[o + 2] = px[i + 2] * 255; d[o + 3] = px[i + 3] * 255;
+          }
+        }
+        cx.globalCompositeOperation = 'copy';
+        cx.drawImage(cv, -columnsPerUpdate, 0);         // scroll left
+        cx.globalCompositeOperation = 'source-over';
+        cx.putImageData(colImg, W - columnsPerUpdate, 0);
+      }
+      function triggerSignalSpike(strength = 1, duration = 1) {
+        spikeStrength = Math.max(spikeStrength, strength); spikeDuration = Math.max(0.05, duration); spikeTimer = spikeDuration;
+      }
+      let visible = true, last = performance.now(), acc = 0;
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = performance.now(); acc = 0; }).observe(cv);
+      for (let i = 0; i < W / columnsPerUpdate; i++) tick();   // pre-fill so the graph isn't empty on arrival
+      (function loop(now) {
+        requestAnimationFrame(loop);
+        if (!visible) return;
+        acc += Math.min(0.25, (now - last) / 1000); last = now;
+        while (acc >= updateInterval) { tick(); acc -= updateInterval; }
+      })(performance.now());
+
+      return Object.assign(S, {
+        triggerWhaleSignal: () => { S.mode = 'CaveWhale'; triggerSignalSpike(1.25, 4); },
+        triggerInterference: () => { S.mode = 'Interference'; triggerSignalSpike(1.4, 3); }
+      });
+    })();
+    window.spec = spec;
+    renderConsole();
+
+    // Figure lightbox
+    function openFig(el) { $('lightbox-img').src = el.querySelector('img').src; $('lightbox').classList.add('active'); }
+    function closeLightbox() { $('lightbox').classList.remove('active'); }
+    $('lightbox').addEventListener('click', function (e) { if (e.target === this) closeLightbox(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+    const hamburger = $('hamburger'), mobileMenu = $('mobileMenu');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open'); mobileMenu.classList.toggle('open');
+      document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => link.addEventListener('click', () => {
+      hamburger.classList.remove('open'); mobileMenu.classList.remove('open'); document.body.style.overflow = '';
+    }));
+  </script>
+</body>
+</html>

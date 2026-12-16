@@ -191,7 +191,8 @@
 
     .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.7s cubic-bezier(0.16,1,0.3,1); }
     .fade-up.visible { opacity: 1; transform: translateY(0); }
-  </style>
+  @media (max-width: 1024px) { .nav-links, .nav-resume-btn { display: none; } .hamburger { display: flex; } .mobile-menu { display: flex; } }
+</style>
 </head>
 <body>
   <div class="grid-bg"></div>
@@ -202,7 +203,7 @@
     <a href="index.html#experience" class="mobile-link">Experience</a>
     <a href="index.html#skills" class="mobile-link">Skills</a>
     <a href="index.html#about" class="mobile-link">About</a>
-    <a href="Resume.pdf" target="_blank" rel="noopener noreferrer" class="mobile-link">Resume ↗</a>
+    <a href="files/Resume.pdf" target="_blank" rel="noopener noreferrer" class="mobile-link">Resume ↗</a>
     <a href="index.html#connect" class="mob-connect mobile-link">Connect</a>
   </div>
 
@@ -227,7 +228,7 @@
       <li><a href="index.html#experience">Experience</a></li>
       <li><a href="index.html#skills">Skills</a></li>
       <li><a href="index.html#about">About</a></li>
-      <li><a href="Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
+      <li><a href="files/Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
     </ul>
     <a href="index.html#connect" class="nav-resume-btn">Connect</a>
     <div class="hamburger" id="hamburger">
@@ -261,7 +262,7 @@
       </div>
       <div class="img-block">
         <div class="img-placeholder">
-          <img src="centennial.jpg" alt="GreenU Redesign" onerror="this.parentElement.innerHTML='🌿'">
+          <img src="images/centennial.jpg" alt="GreenU Redesign" onerror="this.parentElement.innerHTML='🌿'">
         </div>
       </div>
     </div>

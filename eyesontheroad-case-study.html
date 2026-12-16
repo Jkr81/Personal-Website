@@ -190,6 +190,7 @@ h2.block-title { font-family: 'Orbitron', monospace; font-size: 1.8rem; font-wei
   .hero h1 { font-size: 1.9rem; }
   .process-steps { grid-template-columns: 1fr; }
 }
+@media (max-width: 1024px) { .nav-links, .nav-resume-btn { display: none; } .hamburger { display: flex; } .mobile-menu { display: flex; } }
 </style>
 </head>
 <body>
@@ -200,7 +201,7 @@ h2.block-title { font-family: 'Orbitron', monospace; font-size: 1.8rem; font-wei
   <a href="index.html#experience" class="mobile-link">Experience</a>
   <a href="index.html#skills" class="mobile-link">Skills</a>
   <a href="index.html#about" class="mobile-link">About</a>
-  <a href="Resume.pdf" target="_blank" rel="noopener noreferrer" class="mobile-link">Resume ↗</a>
+  <a href="files/Resume.pdf" target="_blank" rel="noopener noreferrer" class="mobile-link">Resume ↗</a>
   <a href="index.html#connect" class="mob-connect mobile-link">Connect</a>
 </div>
 <nav>
@@ -224,7 +225,7 @@ h2.block-title { font-family: 'Orbitron', monospace; font-size: 1.8rem; font-wei
     <li><a href="index.html#experience">Experience</a></li>
     <li><a href="index.html#skills">Skills</a></li>
     <li><a href="index.html#about">About</a></li>
-    <li><a href="Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
+    <li><a href="files/Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
   </ul>
   <a href="index.html#connect" class="nav-resume-btn">Connect</a>
   <div class="hamburger" id="hamburger">
@@ -258,7 +259,7 @@ h2.block-title { font-family: 'Orbitron', monospace; font-size: 1.8rem; font-wei
     </div>
     <div class="img-block">
       <div class="img-placeholder">
-        <img src="Traffic.jpg" alt="Eyes on the Road gameplay" onerror="this.parentElement.innerHTML='🚦'">
+        <img src="images/Traffic.jpg" alt="Eyes on the Road gameplay" onerror="this.parentElement.innerHTML='🚦'">
       </div>
     </div>
   </div>
@@ -298,7 +299,7 @@ h2.block-title { font-family: 'Orbitron', monospace; font-size: 1.8rem; font-wei
 
       <div class="gif-card" id="card1">
         <div class="gif-wrapper">
-          <video id="vid1" src="Path.mp4" loop muted playsinline preload="metadata"></video>
+          <video id="vid1" src="videos/Path.mp4" loop muted playsinline preload="metadata"></video>
           <div class="play-overlay" id="overlay1">
             <div class="play-icon">
               <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -315,7 +316,7 @@ h2.block-title { font-family: 'Orbitron', monospace; font-size: 1.8rem; font-wei
 
       <div class="gif-card" id="card2">
         <div class="gif-wrapper">
-          <video id="vid2" src="hit.mp4" loop muted playsinline preload="metadata"></video>
+          <video id="vid2" src="videos/hit.mp4" loop muted playsinline preload="metadata"></video>
           <div class="play-overlay" id="overlay2">
             <div class="play-icon">
               <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>

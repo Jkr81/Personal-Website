@@ -208,7 +208,8 @@
       .screenshots-grid { grid-template-columns: 1fr; }
       .process-steps { grid-template-columns: 1fr; }
     }
-  </style>
+  @media (max-width: 1024px) { .nav-links, .nav-resume-btn { display: none; } .hamburger { display: flex; } .mobile-menu { display: flex; } }
+</style>
 </head>
 <body>
   <div class="grid-bg"></div>
@@ -219,7 +220,7 @@
     <a href="index.html#experience" class="mobile-link">Experience</a>
     <a href="index.html#skills" class="mobile-link">Skills</a>
     <a href="index.html#about" class="mobile-link">About</a>
-    <a href="Resume.pdf" target="_blank" rel="noopener noreferrer" class="mobile-link">Resume ↗</a>
+    <a href="files/Resume.pdf" target="_blank" rel="noopener noreferrer" class="mobile-link">Resume ↗</a>
     <a href="index.html#connect" class="mob-connect mobile-link">Connect</a>
   </div>
 
@@ -244,7 +245,7 @@
       <li><a href="index.html#experience">Experience</a></li>
       <li><a href="index.html#skills">Skills</a></li>
       <li><a href="index.html#about">About</a></li>
-      <li><a href="Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
+      <li><a href="files/Resume.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
     </ul>
     <a href="index.html#connect" class="nav-resume-btn">Connect</a>
     <div class="hamburger" id="hamburger">
@@ -279,7 +280,7 @@
       </div>
       <div class="img-block">
         <div class="img-placeholder">
-          <img src="tunnel.jpg" alt="Cyber Siege gameplay" onerror="this.parentElement.innerHTML='🚀'">
+          <img src="images/tunnel.jpg" alt="Cyber Siege gameplay" onerror="this.parentElement.innerHTML='🚀'">
         </div>
       </div>
     </div>
@@ -320,12 +321,12 @@
       <div class="section-label">Screenshots</div>
       <h2 class="block-title">Game Gallery</h2>
       <div class="screenshots-grid">
-        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="ship.jpg" alt="Spacecraft in editor"><div class="screenshot-num">01</div></div>
-        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="panel2.jpg" alt="Pilot briefing panel"><div class="screenshot-num">02</div></div>
-        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="panel1.jpg" alt="Combat systems briefing"><div class="screenshot-num">03</div></div>
-        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="tunnel.jpg" alt="Active gameplay"><div class="screenshot-num">04</div></div>
-        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="boss.jpg" alt="Mission complete screen"><div class="screenshot-num">05</div></div>
-        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="complete.jpg" alt="Enemy encounter"><div class="screenshot-num">06</div></div>
+        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="images/ship.jpg" alt="Spacecraft in editor"><div class="screenshot-num">01</div></div>
+        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="images/panel2.jpg" alt="Pilot briefing panel"><div class="screenshot-num">02</div></div>
+        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="images/panel1.jpg" alt="Combat systems briefing"><div class="screenshot-num">03</div></div>
+        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="images/tunnel.jpg" alt="Active gameplay"><div class="screenshot-num">04</div></div>
+        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="images/boss.jpg" alt="Mission complete screen"><div class="screenshot-num">05</div></div>
+        <div class="screenshot-slot" onclick="openLightbox(this)"><img src="images/complete.jpg" alt="Enemy encounter"><div class="screenshot-num">06</div></div>
       </div>
     </div>
 
