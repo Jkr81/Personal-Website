@@ -184,12 +184,13 @@ section:not(#home) {
 .skill-card li { margin: 0.5rem 0; }
 .skill-card li::before { content: '▸ '; color: var(--accent); }
 /* Projects */
-.project-group-head { display: flex; align-items: baseline; gap: 1rem; margin: 0 0 1.5rem; flex-wrap: wrap; }
+.project-group-head { display: flex; align-items: baseline; justify-content: center; gap: 1rem; margin: 0 0 1.5rem; flex-wrap: wrap; text-align: center; }
 .project-group-head h3 { font-family: 'Orbitron', monospace; font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase; color: var(--primary-light); }
 .project-group-head span { font-family: 'Space Grotesk', sans-serif; color: var(--text-muted, #94a3b8); font-size: 0.95rem; }
-.project-group-head::after { content: ''; flex: 1; height: 1px; min-width: 40px; background: linear-gradient(90deg, rgba(99,102,241,0.4), transparent); }
+.project-group-head::after { content: none; }
 .project-group + .project-group { margin-top: 4rem; }
-.projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.projects-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; }
+.projects-grid > .project-card { flex: 0 1 calc((100% - 4rem) / 3); height: auto; }
 .project-card.coming-soon { border-style: dashed; border-color: rgba(99,102,241,0.25); cursor: default; }
 .project-card.coming-soon:hover { transform: none; box-shadow: 0 0 30px rgba(99,102,241,0.1); border-color: rgba(99,102,241,0.4); }
 .coming-soon-image { width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(99,102,241,0.04), rgba(236,72,153,0.04)); position: relative; overflow: hidden; }
@@ -295,7 +296,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
 .back-to-top:hover { transform: translateY(-3px); color: var(--accent); }
 .back-to-top::before { content: '↑'; font-size: 1.2rem; }
 /* ─── RESPONSIVE ─── */
-@media (max-width: 900px) { .projects-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .projects-grid > .project-card { flex-basis: 100%; } }
 @media (max-width: 768px) {
   nav { padding: 1rem 1.5rem; }
   .nav-links, .nav-resume-btn { display: none; }
@@ -493,7 +494,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
           </div>
           <div class="project-links">
             <a href="chefai-case-study.html" class="project-link">Case Study ↗</a>
-            <a href="https://jkr81.github.io/Chef-AI/" target="_blank" rel="noopener noreferrer" class="project-link secondary">Prototype ↗</a>
+            <a href="https://jkr81.github.io/Chef-AI/" target="_blank" rel="noopener noreferrer" class="project-link secondary">Try It ↗</a>
           </div>
         </div>
       </div>
