@@ -211,8 +211,8 @@ section:not(#home) {
 .project-description { font-family: 'Space Grotesk', sans-serif; color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.2rem; font-size: 0.95rem; flex-grow: 1; }
 .project-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.2rem; }
 .project-tag { background: rgba(99,102,241,0.12); color: var(--primary-light); padding: 0.35rem 0.7rem; border-radius: 20px; font-family: 'Space Grotesk', sans-serif; font-size: 0.75rem; font-weight: 600; border: 1px solid rgba(99,102,241,0.25); display: inline-block; }
-.project-links { display: flex; gap: 1rem; flex-wrap: wrap; }
-.project-link { padding: 0.5rem 1.2rem; background: transparent; border: 2px solid var(--accent); color: var(--accent); text-decoration: none; border-radius: 8px; font-family: 'Orbitron', monospace; font-weight: 600; font-size: 0.78rem; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; }
+.project-links { display: flex; gap: 0.75rem; flex-wrap: nowrap; }
+.project-link { white-space: nowrap; padding: 0.5rem 1rem; background: transparent; border: 2px solid var(--accent); color: var(--accent); text-decoration: none; border-radius: 8px; font-family: 'Orbitron', monospace; font-weight: 600; font-size: 0.78rem; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; }
 .project-link:hover { background: var(--accent); color: var(--darker-bg); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(20,184,166,0.3); }
 .project-link.secondary { border-color: var(--primary); color: var(--primary-light); }
 .project-link.secondary:hover { background: var(--primary); color: white; box-shadow: 0 5px 15px rgba(99,102,241,0.3); }
@@ -296,7 +296,10 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
 .back-to-top:hover { transform: translateY(-3px); color: var(--accent); }
 .back-to-top::before { content: '↑'; font-size: 1.2rem; }
 /* ─── RESPONSIVE ─── */
+@media (max-width: 1180px) and (min-width: 901px) { .project-content { padding-left: 1.2rem; padding-right: 1.2rem; } .project-links { gap: 0.5rem; } .project-link { font-size: 0.66rem; padding: 0.45rem 0.7rem; letter-spacing: 0.5px; } }
+@media (max-width: 1100px) and (min-width: 901px) { .projects-grid > .project-card { flex-basis: calc((100% - 2rem) / 2); } }
 @media (max-width: 900px) { .projects-grid > .project-card { flex-basis: 100%; } }
+@media (max-width: 420px) { .project-links { gap: 0.5rem; } .project-link { font-size: 0.68rem; padding: 0.45rem 0.75rem; letter-spacing: 0.5px; } }
 @media (max-width: 768px) {
   nav { padding: 1rem 1.5rem; }
   .nav-links, .nav-resume-btn { display: none; }
@@ -494,7 +497,7 @@ footer { background: var(--darker-bg); border-top: 1px solid rgba(99,102,241,0.1
           </div>
           <div class="project-links">
             <a href="chefai-case-study.html" class="project-link">Case Study ↗</a>
-            <a href="https://jkr81.github.io/Chef-AI/" target="_blank" rel="noopener noreferrer" class="project-link secondary">Try It ↗</a>
+            <a href="https://jkr81.github.io/Chef-AI/" target="_blank" rel="noopener noreferrer" class="project-link secondary">Prototype ↗</a>
           </div>
         </div>
       </div>
