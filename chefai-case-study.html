@@ -212,9 +212,9 @@
   @media (max-width: 1180px) { .nav-links, .nav-resume-btn { display: none; } .hamburger { display: flex; } .mobile-menu { display: flex; } }
     /* Chef AI extras */
     .proto-wrap { display: grid; grid-template-columns: auto 1fr; gap: 3rem; align-items: center; margin-top: 2rem; }
-    .phone { position: relative; height: min(520px, 60vh); aspect-ratio: 340 / 700; width: auto; border-radius: 48px; padding: 12px; background: linear-gradient(160deg, #2a1d17, #0f0a08); border: 1px solid rgba(251,146,60,0.35); box-shadow: 0 30px 80px rgba(234,88,12,0.25), inset 0 0 0 2px rgba(255,255,255,0.04); }
-    .phone::before { content: ''; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 96px; height: 26px; border-radius: 20px; background: #000; z-index: 3; }
-    .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 36px; background: #f7efe6; display: block; }
+    .phone { position: relative; height: min(520px, 60vh); aspect-ratio: 414 / 868; width: auto; border-radius: 48px; padding: 12px; background: linear-gradient(160deg, #2a1d17, #0f0a08); border: 1px solid rgba(251,146,60,0.35); box-shadow: 0 30px 80px rgba(234,88,12,0.25), inset 0 0 0 2px rgba(255,255,255,0.04); }
+    .phone-screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #f7efe6; }
+    .phone iframe { position: absolute; top: 0; left: 0; width: 390px; height: 844px; border: 0; background: #f7efe6; display: block; transform: scale(var(--s, 0.75)); transform-origin: 0 0; }
     .proto-loading { position: absolute; inset: 12px; border-radius: 36px; display: flex; align-items: center; justify-content: center; color: #7c2d12; font-family: 'Orbitron', monospace; font-size: 0.7rem; letter-spacing: 2px; background: #f7efe6; z-index: 1; pointer-events: none; transition: opacity 0.4s; }
     .proto-side h4 { font-family: 'Orbitron', monospace; font-size: 0.8rem; color: var(--indigo-light); text-transform: uppercase; letter-spacing: 1px; margin: 1.4rem 0 0.4rem; }
     .proto-side p { color: var(--muted); line-height: 1.7; font-size: 0.98rem; }
@@ -377,7 +377,7 @@
       <div class="proto-wrap">
         <div class="phone">
           <div class="proto-loading" id="protoLoading">LOADING…</div>
-          <iframe src="https://jkr81.github.io/Chef-AI/" title="Chef AI clickable prototype" loading="lazy" onload="document.getElementById('protoLoading').style.opacity=0"></iframe>
+          <div class="phone-screen" id="phoneScreen"><iframe src="https://jkr81.github.io/Chef-AI/" title="Chef AI clickable prototype" loading="lazy" onload="document.getElementById('protoLoading').style.opacity=0"></iframe></div>
         </div>
         <div class="proto-side">
           <p class="prose">This is the real, clickable prototype, running right on this page. Tap <strong>Start</strong>, then <strong>Generate Meal</strong>, and go through the whole flow: scan, verify, brew, recipe and customize.</p>
@@ -568,6 +568,14 @@
     document.querySelectorAll('.mobile-link').forEach(link => link.addEventListener('click', () => {
       hamburger.classList.remove('open'); mobileMenu.classList.remove('open'); document.body.style.overflow = '';
     }));
+  </script>
+  <script>
+    (function(){
+      const scr = document.getElementById('phoneScreen');
+      function fit(){ if (scr) scr.style.setProperty('--s', scr.clientWidth / 390); }
+      fit(); window.addEventListener('resize', fit);
+      if (window.ResizeObserver && scr) new ResizeObserver(fit).observe(scr);
+    })();
   </script>
 </body>
 </html>
